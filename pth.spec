@@ -7,14 +7,17 @@ Summary:	The GNU portable threads
 Summary(pl.UTF-8):	Przenośne wątki GNU
 Name:		pth
 Version:	2.0.7
-Release:	7
+Release:	8
 Epoch:		1
 License:	LGPL
 Group:		Libraries
-Source0:	http://ftp.gnu.org/gnu/pth/%{name}-%{version}.tar.gz
+Source0:	https://ftp.gnu.org/gnu/pth/%{name}-%{version}.tar.gz
 # Source0-md5:	9cb4a25331a4c4db866a31cbe507c793
 Patch0:		%{name}-nolibs.patch
-URL:		http://www.gnu.org/software/pth/
+Patch1:		%{name}-autoconf.patch
+Patch2:		%{name}-configure-tests.patch
+Patch3:		%{name}-test-exit.patch
+URL:		https://www.gnu.org/software/pth/
 BuildRequires:	autoconf >= 2.52
 BuildRequires:	automake
 BuildRequires:	libtool
@@ -68,8 +71,11 @@ Statyczna wersja biblioteki przenośnych wątków GNU.
 %prep
 %setup -q
 %patch -P0 -p1
+%patch -P1 -p1
+%patch -P2 -p1
+%patch -P3 -p1
 # no aclocal call: aclocal.m4 contains only local macros, libtool.m4 is included from configure.in
-cp -f /usr/share/automake/config.* /usr/share/aclocal/libtool.m4 .
+cp -f /usr/share/automake/config.* %{_aclocaldir}/libtool.m4 .
 mv aclocal.m4 local.m4
 
 %build
@@ -101,7 +107,7 @@ rm -rf $RPM_BUILD_ROOT
 %defattr(644,root,root,755)
 # COPYING contains not only LGPL text
 %doc ANNOUNCE AUTHORS COPYING ChangeLog HISTORY NEWS README SUPPORT TESTS THANKS USERS
-%attr(755,root,root) %{_libdir}/libpth.so.*.*.*
+%{_libdir}/libpth.so.*.*.*
 %attr(755,root,root) %ghost %{_libdir}/libpth.so.20
 
 %files devel

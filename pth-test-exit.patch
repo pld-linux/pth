@@ -1,0 +1,15 @@
+"make test" ignored a failing test_std. From Debian:
+https://sources.debian.org/src/pth/2.0.7-22/debian/patches/04-exit_on_failed_test.patch/
+
+diff -urNp pth-2.0.7.orig/Makefile.in pth-2.0.7/Makefile.in
+--- pth-2.0.7.orig/Makefile.in	2006-06-08 19:54:01.000000000 +0200
++++ pth-2.0.7/Makefile.in	2026-12-01 15:10:54.684737537 +0100
+@@ -340,7 +340,7 @@ what-next:
+ #   execute and debug one of the test programs
+ test: test-std
+ test-std: test_std
+-	-@./test_std; \
++	@./test_std; \
+ 	if [ $$? -eq 0 ]; then \
+ 	    touch .done-test >/dev/null 2>&1 || $(TRUE); \
+ 	    if [ ".`grep $(PLATFORM) $(S)PORTING`" = . ]; then \

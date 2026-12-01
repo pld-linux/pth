@@ -1,0 +1,41 @@
+configure test programs fail to compile with GCC 14+ (implicit exit/memset,
+makecontext() function pointer type), so the checks silently fall back:
+PTH_NSIG drops from 65 to 32 and the mcsc context switching is rejected.
+
+diff -urNp pth-2.0.7.orig/aclocal.m4 pth-2.0.7/aclocal.m4
+--- pth-2.0.7.orig/aclocal.m4	2026-12-01 15:10:47.435611371 +0100
++++ pth-2.0.7/aclocal.m4	2026-12-01 15:10:47.572688635 +0100
+@@ -978,6 +978,8 @@ changequote(<<, >>)dnl
+ #endif
+ 
+ #include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
+ #include <sys/types.h>
+ #include <signal.h>
+ #include <setjmp.h>
+@@ -1134,6 +1136,7 @@ AC_TRY_RUN(
+ changequote(<<, >>)dnl
+ <<
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <sys/types.h>
+ #include <signal.h>
+ 
+@@ -1182,6 +1185,7 @@ AC_TRY_RUN(
+ changequote(<<, >>)dnl
+ <<
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <sys/types.h>
+ #include <unistd.h>
+ int main(int argc, char *argv[])
+@@ -1388,7 +1392,7 @@ int main(int argc, char *argv[])
+     uc_child.uc_stack.ss_sp = (char *)stack+(32*1024);
+     uc_child.uc_stack.ss_size = 32*1024;
+     uc_child.uc_stack.ss_flags = 0;
+-    makecontext(&uc_child, child, 2, (void *)12345);
++    makecontext(&uc_child, (void (*)(void))child, 2, (void *)12345);
+ 
+     /* switch into the user context */
+     if (swapcontext(&uc_main, &uc_child) != 0)

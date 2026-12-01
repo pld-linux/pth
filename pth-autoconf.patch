@@ -1,0 +1,16 @@
+AC_CHECK_STACKSETUP closes its "if" after the AC_CACHE_VAL body; autoconf
+2.72 wraps that body in "case", and configure dies with a syntax error.
+
+diff -urNp pth-2.0.7.orig/aclocal.m4 pth-2.0.7/aclocal.m4
+--- pth-2.0.7.orig/aclocal.m4	2006-06-08 19:54:01.000000000 +0200
++++ pth-2.0.7/aclocal.m4	2026-12-01 15:10:47.435611371 +0100
+@@ -1609,8 +1609,8 @@ ac_cv_stacksetup_$1='guessed:(skaddr),(s
+ ])
+ dnl #   restore original compile environment
+ CFLAGS="$OCFLAGS"
+-])dnl
+ fi
++])dnl
+ dnl #   extract result ingredients of single cached result value
+ type=`echo $ac_cv_stacksetup_$1 | sed -e 's;:.*$;;'`
+ addr=`echo $ac_cv_stacksetup_$1 | sed -e 's;^.*:;;' -e 's;,.*$;;'`
